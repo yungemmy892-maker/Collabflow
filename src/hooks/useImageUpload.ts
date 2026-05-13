@@ -5,7 +5,6 @@ import { getSupabaseClient } from '@/lib/supabase/client'
 import { useBoardStore } from '@/store/boardStore'
 import { useHistoryStore } from '@/store/historyStore'
 import { useOfflineSync } from '@/hooks/useOfflineSync'
-import { nanoid } from 'nanoid'
 import type { ImageElement } from '@/types/board'
 
 interface UseImageUploadOptions {
@@ -45,7 +44,8 @@ export function useImageUpload({ boardId, userId }: UseImageUploadOptions) {
 
       const supabase = getSupabaseClient()
       const ext = file.name.split('.').pop()
-      const path = `boards/${boardId}/${nanoid()}.${ext}`
+      // ✅ Use UUID for filename to avoid collisions and maintain consistency
+      const path = `boards/${boardId}/${crypto.randomUUID()}.${ext}`
 
       // Upload to Supabase Storage bucket "board-images"
       const { error: uploadError } = await supabase.storage
@@ -75,8 +75,9 @@ export function useImageUpload({ boardId, userId }: UseImageUploadOptions) {
       const centerX = (-view.x + window.innerWidth / 2) / view.scale - width / 2
       const centerY = (-view.y + window.innerHeight / 2) / view.scale - height / 2
 
+      // ✅ Use UUID for element id
       const el: ImageElement = {
-        id: nanoid(),
+        id: crypto.randomUUID(),
         boardId,
         type: 'image',
         x: centerX,

@@ -1,4 +1,3 @@
-import { nanoid } from 'nanoid'
 import type {
   BoardElement,
   ElementType,
@@ -21,7 +20,7 @@ interface CreateOptions {
 
 export function createElement(type: ElementType, opts: CreateOptions): BoardElement {
   const base = {
-    id: nanoid(),
+    id: crypto.randomUUID(),              // ✅ fixed: UUID instead of nanoid
     boardId: opts.boardId,
     x: opts.x,
     y: opts.y,

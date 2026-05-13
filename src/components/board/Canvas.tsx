@@ -16,6 +16,7 @@ import { InPlaceEditor } from './InPlaceEditor'
 import { SelectionTransformer } from './SelectionTransformer'
 import { Minimap } from './Minimap'
 import type { BoardElement } from '@/types/board'
+import { useRouter } from 'next/navigation'
 
 interface CanvasProps {
   boardId: string
@@ -314,97 +315,150 @@ export function Canvas({ boardId, userId }: CanvasProps) {
       ? 'cell'
       : 'default'
 
-  return (
-    <div
-      className="relative w-full h-full overflow-hidden"
-      style={{
-        background: '#f8f9fa',
-        backgroundImage: 'radial-gradient(#cbd5e1 1px, transparent 1px)',
-        backgroundSize: '24px 24px',
-      }}
-    >
-      <Stage
-        ref={stageRef}
-        width={stageSize.width}
-        height={stageSize.height}
-        x={view.x}
-        y={view.y}
-        scaleX={view.scale}
-        scaleY={view.scale}
-        onWheel={handleWheel}
-        onMouseDown={handleStageMouseDown}
-        onMouseMove={handleStageMouseMove}
-        onMouseUp={handleStageMouseUp}
-        style={{ cursor: cursorStyle }}
+      const router = useRouter()
+  
+   return (
+    <div className="relative w-screen h-screen overflow-hidden bg-slate-50">
+      {/* Back button */}
+      <button
+        onClick={() => router.push('/dashboard')}
+        className="
+          absolute
+          top-[max(12px,env(safe-area-inset-top))]
+          left-3
+          z-20
+          bg-white/90
+          backdrop-blur-sm
+          px-3 py-2
+          rounded-xl
+          shadow-md
+          hover:bg-white
+          transition-colors
+          flex
+          items-center
+          gap-2
+          text-xs
+          sm:text-sm
+          font-medium
+          text-slate-700
+          max-w-[calc(100vw-24px)]
+        "
+        aria-label="Back to Dashboard"
       >
-        <Layer>
-          {elementsArray.map((el) => (
-            <ElementRenderer
-              key={el.id}
-              element={el}
-              isSelected={selectedIds.has(el.id)}
-              activeTool={activeTool}
-              myColor={myColor ?? '#6366f1'}
-              userId={userId}
+        ← Back
+      </button>
+
+      {/* Canvas Background */}
+      <div
+        className="relative w-full h-full overflow-hidden touch-none"
+        style={{
+          background: '#f8f9fa',
+          backgroundImage:
+            'radial-gradient(#cbd5e1 1px, transparent 1px)',
+          backgroundSize: '24px 24px',
+        }}
+      >
+        <Stage
+          ref={stageRef}
+          width={stageSize.width}
+          height={stageSize.height}
+          x={view.x}
+          y={view.y}
+          scaleX={view.scale}
+          scaleY={view.scale}
+          onWheel={handleWheel}
+          onMouseDown={handleStageMouseDown}
+          onMouseMove={handleStageMouseMove}
+          onMouseUp={handleStageMouseUp}
+          style={{
+            cursor: cursorStyle,
+            touchAction: 'none',
+          }}
+        >
+          <Layer>
+            {/* Existing Elements */}
+            {elementsArray.map((el: any) => (
+              <ElementRenderer
+                key={el.id}
+                element={el}
+                isSelected={selectedIds.has(el.id)}
+                activeTool={activeTool}
+                myColor={myColor ?? '#6366f1'}
+                userId={userId}
+                boardId={boardId}
+                onSelect={(id: string, multi: boolean) =>
+                  selectElement(id, multi)
+                }
+                onDragEnd={handleElementDragEnd}
+                onDblClick={handleElementDblClick}
+                mutate={mutate}
+                push={push}
+              />
+            ))}
+
+            {/* Live Freehand Preview */}
+            {isDrawing && currentDrawPoints.length >= 4 && (
+              <ElementRenderer
+                element={{
+                  id: '__preview__',
+                  boardId,
+                  type: 'freehand',
+                  x: 0,
+                  y: 0,
+                  rotation: 0,
+                  zIndex: 99999,
+                  createdBy: userId,
+                  updatedBy: userId,
+                  createdAt: '',
+                  updatedAt: '',
+                  version: 0,
+                  content: {
+                    points: currentDrawPoints,
+                    stroke: myColor ?? '#6366f1',
+                    strokeWidth: 3,
+                    tension: 0.5,
+                  },
+                }}
+                isSelected={false}
+                activeTool={activeTool}
+                onSelect={() => {}}
+                onDragEnd={() => {}}
+                myColor={myColor ?? '#6366f1'}
+                userId={userId}
+                boardId={boardId}
+                mutate={mutate}
+                push={push}
+              />
+            )}
+
+            {/* Selection Transformer */}
+            <SelectionTransformer
+              stageRef={stageRef}
               boardId={boardId}
-              onSelect={(id, multi) => selectElement(id, multi)}
-              onDragEnd={handleElementDragEnd}
-              onDblClick={handleElementDblClick}
-              mutate={mutate}
-              push={push}
             />
-          ))}
+          </Layer>
+        </Stage>
 
-          {/* Live freehand preview line */}
-          {isDrawing && currentDrawPoints.length >= 4 && (
-            <ElementRenderer
-              element={{
-                id: '__preview__',
-                boardId,
-                type: 'freehand',
-                x: 0,
-                y: 0,
-                rotation: 0,
-                zIndex: 99999,
-                createdBy: userId,
-                updatedBy: userId,
-                createdAt: '',
-                updatedAt: '',
-                version: 0,
-                content: {
-                  points: currentDrawPoints,
-                  stroke: myColor ?? '#6366f1',
-                  strokeWidth: 3,
-                  tension: 0.5,
-                },
-              } as BoardElement}
-              isSelected={false}
-              activeTool={activeTool}
-              onSelect={() => {}}
-              onDragEnd={() => {}}
-              myColor={myColor ?? '#6366f1'}
-              userId={userId}
-              boardId={boardId}
-              mutate={mutate}
-              push={push}
-            />
-          )}
+        {/* Remote Cursor Overlay */}
+        <CursorOverlay
+          stageRef={stageRef}
+          view={view}
+        />
 
-          {/* Selection handles + resize transformer */}
-          <SelectionTransformer stageRef={stageRef} boardId={boardId} />
-        </Layer>
-      </Stage>
+        {/* Floating Text Editor */}
+        {editingElementId && (
+          <InPlaceEditor
+            boardId={boardId}
+            view={view}
+          />
+        )}
 
-      {/* Remote cursor overlay (DOM layer, not Konva) */}
-      <CursorOverlay stageRef={stageRef} view={view} />
-
-      {/* Floating textarea for in-place text editing */}
-      {editingElementId && (
-        <InPlaceEditor boardId={boardId} view={view} />
-      )}
-
-      {/* Minimap */}
-      <Minimap stageWidth={stageSize.width} stageHeight={stageSize.height} />
+        {/* Minimap */}
+        <Minimap
+          stageWidth={stageSize.width}
+          stageHeight={stageSize.height}
+        />
+      </div>
     </div>
   )
 }

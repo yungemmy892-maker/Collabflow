@@ -9,33 +9,48 @@ export function JoinBoardForm({ userId }: { userId: string }) {
   const [loading, setLoading] = useState(false)
   const router = useRouter()
 
+  // Extract invite code from a full URL or raw code
+  const extractInviteCode = (input: string): string => {
+    const trimmed = input.trim().toLowerCase()
+    // Match a 12-character hex code (your default from gen_random_bytes(6))
+    const hexMatch = trimmed.match(/([a-f0-9]{12})/i)
+    if (hexMatch) return hexMatch[1]
+    // If no hex found, return raw input (might still be correct)
+    return trimmed
+  }
+
   const handleJoin = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!code.trim()) return
     setLoading(true)
     const supabase = getSupabaseClient()
 
-    // Find board by invite code
+    const inviteCode = extractInviteCode(code)
+
+    // Use maybeSingle() instead of single()
     const { data: board, error: boardError } = await supabase
       .from('boards')
       .select('id')
-      .eq('invite_code', code.trim().toLowerCase())
-      .single()
+      .eq('invite_code', inviteCode)
+      .maybeSingle()   // ✅ returns null if not found (no 406)
 
-    if (!board || boardError) {
+    if (boardError || !board) {
       alert('Invalid invite code')
       setLoading(false)
       return
     }
 
-    // Add member (idempotent)
+    // Upsert membership (idempotent)
     const { error } = await supabase
       .from('board_members')
       .upsert({ board_id: board.id, user_id: userId, role: 'editor' })
 
     setLoading(false)
-    if (!error) router.push(`/board/${board.id}`)
-    else alert('Error joining board: ' + error.message)
+    if (!error) {
+      router.push(`/board/${board.id}`)
+    } else {
+      alert('Error joining board: ' + error.message)
+    }
   }
 
   return (
@@ -45,7 +60,7 @@ export function JoinBoardForm({ userId }: { userId: string }) {
         <input
           value={code}
           onChange={(e) => setCode(e.target.value)}
-          placeholder="Invite code..."
+          placeholder="Invite link or code (e.g., abc123def456)"
           className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
         />
         <button

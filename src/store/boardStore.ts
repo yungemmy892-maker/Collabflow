@@ -1,8 +1,10 @@
 import { create } from 'zustand'
 import { immer } from 'zustand/middleware/immer'
 import { subscribeWithSelector } from 'zustand/middleware'
+import { enableMapSet } from 'immer'
 import type { BoardElement, ToolType, ViewState } from '@/types/board'
 
+enableMapSet()
 interface BoardStore {
   // ── Elements ────────────────────────────────────────────────────────────────
   elements: Map<string, BoardElement>

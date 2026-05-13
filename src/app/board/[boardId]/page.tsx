@@ -3,10 +3,11 @@ import { createClient } from '@/lib/supabase/server'
 import { BoardClient } from './BoardClient'
 
 interface Props {
-  params: { boardId: string }
+  params: Promise<{ boardId: string }>   // 👈 Change to Promise
 }
 
 export default async function BoardPage({ params }: Props) {
+  const { boardId } = await params       // 👈 Await the params
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
 
@@ -16,7 +17,7 @@ export default async function BoardPage({ params }: Props) {
   const { data: membership } = await supabase
     .from('board_members')
     .select('role')
-    .eq('board_id', params.boardId)
+    .eq('board_id', boardId)             // 👈 Use resolved boardId
     .eq('user_id', user.id)
     .single()
 
@@ -26,7 +27,7 @@ export default async function BoardPage({ params }: Props) {
   const { data: board } = await supabase
     .from('boards')
     .select('*')
-    .eq('id', params.boardId)
+    .eq('id', boardId)
     .single()
 
   if (!board) redirect('/dashboard')
@@ -40,7 +41,7 @@ export default async function BoardPage({ params }: Props) {
 
   return (
     <BoardClient
-      boardId={params.boardId}
+      boardId={boardId}
       boardName={board.name}
       userId={user.id}
       userProfile={profile}

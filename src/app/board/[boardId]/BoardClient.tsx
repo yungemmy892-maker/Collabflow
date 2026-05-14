@@ -78,14 +78,17 @@ export function BoardClient({ boardId, boardName, userId, userProfile }: BoardCl
         )}
       </div>
 
-      {/* Toolbar */}
+      {/* ── Desktop ActiveUsers (absolute, top-right) ────────────────────── */}
+      <div className="hidden sm:block">
+        <ActiveUsers />
+      </div>
+ 
+      {/* ── Desktop Toolbar (absolute, top-centre) ───────────────────────── */}
       <Toolbar />
-
-      {/* Active users */}
-      <ActiveUsers />
-
-      {/* Main canvas */}
-      <Canvas boardId={boardId} userId={userId} />
+ 
+      <div className="flex-1 relative md:pb-0 pb-[110px]">
+        <Canvas boardId={boardId} userId={userId} />
+      </div>
     </div>
   )
 }

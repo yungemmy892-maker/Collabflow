@@ -10,11 +10,11 @@
   }
 
   html {
-    /* Prevent iOS bounce/overscroll on the root */
-    overscroll-behavior: none;
-    /* Use dvh so mobile browser chrome is accounted for */
     height: 100%;
+    /* Use fill-available so mobile browser chrome is measured correctly */
     height: -webkit-fill-available;
+    /* Only prevent bounce on the root — scrollable pages override this per-element */
+    overscroll-behavior-x: none;
   }
 
   body {
@@ -22,32 +22,32 @@
     padding: 0;
     min-height: 100%;
     min-height: -webkit-fill-available;
-    /* Prevent pull-to-refresh interfering with canvas pan */
-    overscroll-behavior: none;
-    overflow: hidden;
-    /* Prevent tap highlight flash on mobile */
+    /* NO overflow:hidden here — that was killing dashboard scroll.
+       Pages that need a locked viewport (the board canvas) apply
+       overflow:hidden themselves via the .board-page class below. */
     -webkit-tap-highlight-color: transparent;
-    /* Prevent callout (long-press menu) on canvas elements */
     -webkit-touch-callout: none;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Prevent text selection during canvas interactions */
+  /* Applied only on the board canvas page via <body className="board-page"> */
+  body.board-page {
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  /* Prevent text selection / touch callout on the Konva canvas */
   .konvajs-content {
     user-select: none;
     -webkit-user-select: none;
-    touch-action: none; /* Let Konva handle all touch events */
-  }
-
-  /* Smooth font rendering */
-  * {
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
+    touch-action: none;
   }
 }
 
 @layer utilities {
   /* Full viewport height that accounts for mobile browser chrome */
-  .h-screen-safe {
+  .h-dvh {
     height: 100vh;
     height: 100dvh;
   }
@@ -66,7 +66,7 @@
     display: none;
   }
 
-  /* Safe area padding for notch/home-bar devices */
+  /* Safe-area inset utilities (notch / home bar) */
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
@@ -78,5 +78,8 @@
   }
   .pr-safe {
     padding-right: env(safe-area-inset-right, 0px);
+  }
+  .mb-safe {
+    margin-bottom: env(safe-area-inset-bottom, 0px);
   }
 }

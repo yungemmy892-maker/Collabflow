@@ -103,7 +103,7 @@ export function SelectionTransformer({ stageRef, boardId }: SelectionTransformer
           anchor.hasName('bottom-right')
         ) {
           anchor.cornerRadius(4)
-          anchor.fill('#6366f1')
+          anchor.fill('#3468f0')
           anchor.stroke('white')
           anchor.strokeWidth(1.5)
           anchor.width(10)
@@ -111,12 +111,12 @@ export function SelectionTransformer({ stageRef, boardId }: SelectionTransformer
           anchor.offsetX(5)
           anchor.offsetY(5)
         } else {
-          anchor.fill('#6366f1')
+          anchor.fill('#3468f0')
           anchor.stroke('white')
           anchor.strokeWidth(1.5)
         }
       }}
-      borderStroke="#6366f1"
+      borderStroke="#3468f0"
       borderStrokeWidth={1.5}
       borderDash={[4, 2]}
     />

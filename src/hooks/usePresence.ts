@@ -39,7 +39,7 @@ export function usePresence(boardId: string) {
           await channel.track({
             userId: myUserId,
             displayName: myDisplayName ?? 'Anonymous',
-            color: myColor ?? '#2563eb',
+            color: myColor ?? '#3468f0',
             x: 0,
             y: 0,
             tool: 'select',
@@ -65,7 +65,7 @@ export function usePresence(boardId: string) {
       channelRef.current?.track({
         userId: myUserId,
         displayName: myDisplayName ?? 'Anonymous',
-        color: myColor ?? '#2563eb',
+        color: myColor ?? '#3468f0',
         x,
         y,
         tool,

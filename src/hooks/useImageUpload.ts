@@ -14,7 +14,7 @@ interface UseImageUploadOptions {
 
 export function useImageUpload({ boardId, userId }: UseImageUploadOptions) {
   const fileInputRef = useRef<HTMLInputElement | null>(null)
-  const { upsertElement, elements, view } = useBoardStore()
+  const { upsertElement, elements, view, setActiveTool } = useBoardStore()
   const { push } = useHistoryStore()
   const { mutate } = useOfflineSync(boardId)
 
@@ -28,6 +28,9 @@ export function useImageUpload({ boardId, userId }: UseImageUploadOptions) {
       fileInputRef.current = input
     }
     fileInputRef.current.onchange = handleFileChange
+    // Some browsers fire 'cancel' when the picker is dismissed without a
+    // file — without this the toolbar stays stuck on the image tool.
+    fileInputRef.current.oncancel = () => setActiveTool('select')
     fileInputRef.current.click()
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -39,6 +42,7 @@ export function useImageUpload({ boardId, userId }: UseImageUploadOptions) {
       // Validate size (max 5 MB)
       if (file.size > 5 * 1024 * 1024) {
         alert('Image must be under 5 MB')
+        setActiveTool('select')
         return
       }
 
@@ -55,6 +59,7 @@ export function useImageUpload({ boardId, userId }: UseImageUploadOptions) {
       if (uploadError) {
         console.error('[ImageUpload] Upload failed', uploadError)
         alert('Image upload failed: ' + uploadError.message)
+        setActiveTool('select')
         return
       }
 
@@ -97,11 +102,12 @@ export function useImageUpload({ boardId, userId }: UseImageUploadOptions) {
       upsertElement(el)
       await mutate('INSERT', el.id, el)
       push({ type: 'CREATE', elementId: el.id, forward: el, inverse: null, timestamp: Date.now() })
+      setActiveTool('select')
 
       // Reset file input
       if (fileInputRef.current) fileInputRef.current.value = ''
     },
-    [boardId, userId, elements.size, view, upsertElement, mutate, push]
+    [boardId, userId, elements.size, view, upsertElement, mutate, push, setActiveTool]
   )
 
   return { openFilePicker }

@@ -1,11 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { Canvas } from '@/components/board/Canvas'
 import { Toolbar } from '@/components/board/Toolbar'
 import { ActiveUsers } from '@/components/presence/ActiveUsers'
 import { usePresenceStore } from '@/store/presenceStore'
 import { useRealtimeBoard } from '@/hooks/useRealtimeBoard'
+import { useLockBodyScroll } from '@/hooks/useLockBodyScroll'
 import { getSupabaseClient } from '@/lib/supabase/client'
 import type { UserProfile } from '@/types/board'
 
@@ -20,6 +22,11 @@ export function BoardClient({ boardId, boardName, userId, userProfile }: BoardCl
   const { setMyInfo } = usePresenceStore()
   const [inviteCode, setInviteCode] = useState<string | null>(null)
   const [copySuccess, setCopySuccess] = useState(false)
+  const router = useRouter()
+
+  // Lock body scroll while the canvas is mounted — without this, mobile
+  // browsers let the page rubber-band/scroll behind the whiteboard.
+  useLockBodyScroll()
 
   // Initialize presence info
   useEffect(() => {
@@ -56,23 +63,59 @@ export function BoardClient({ boardId, boardName, userId, userProfile }: BoardCl
 
   return (
     <div className="w-screen h-screen relative overflow-hidden">
-      {/* Top bar with board name and invite code */}
-      <div className="absolute top-4 left-4 z-10 flex items-center gap-2">
-        <span className="bg-white text-slate-800 text-sm font-semibold px-3 py-1.5 rounded-lg shadow border border-slate-200">
+      {/* ── Unified top-left bar: back + board name + invite ──────────────── */}
+      <div
+        className="
+          absolute z-20 flex items-center gap-1.5
+          top-[max(12px,env(safe-area-inset-top))] left-3
+          max-w-[calc(100vw-24px)]
+        "
+      >
+        <button
+          onClick={() => router.push('/dashboard')}
+          className="
+            bg-white/90 backdrop-blur-sm hover:bg-white
+            w-9 h-9 rounded-xl shadow-md border border-ink-100
+            flex items-center justify-center text-ink-600 hover:text-ink-900
+            transition-colors flex-shrink-0
+          "
+          aria-label="Back to dashboard"
+          title="Back to dashboard"
+        >
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+            <path d="M9.5 3.5 5 8l4.5 4.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+
+        <span
+          className="
+            bg-white/90 backdrop-blur-sm text-ink-800 text-xs sm:text-sm font-semibold
+            px-3 py-2 rounded-xl shadow-md border border-ink-100
+            truncate max-w-[38vw] sm:max-w-xs
+          "
+        >
           {boardName}
         </span>
-        
+
         {inviteCode && (
           <button
             onClick={copyInviteCode}
-            className="bg-white hover:bg-slate-50 text-slate-700 text-sm font-mono px-3 py-1.5 rounded-lg shadow border border-slate-200 transition-colors flex items-center gap-2"
+            className="
+              hidden sm:flex bg-white/90 backdrop-blur-sm hover:bg-white
+              text-ink-600 hover:text-ink-900 text-xs font-mono
+              px-3 py-2 rounded-xl shadow-md border border-ink-100
+              transition-colors items-center gap-2 flex-shrink-0
+            "
             title="Copy invite code"
           >
-            <span>Invite: {inviteCode}</span>
+            <span>{inviteCode}</span>
             {copySuccess ? (
-              <span className="text-green-600 text-xs">✓ Copied!</span>
+              <span className="text-emerald-600">✓</span>
             ) : (
-              <span className="text-slate-400 text-xs">📋</span>
+              <svg width="12" height="12" viewBox="0 0 16 16" fill="none" className="opacity-50">
+                <rect x="5" y="5" width="8" height="8" rx="1.3" stroke="currentColor" strokeWidth="1.3" />
+                <path d="M3 10.5V3.8A.8.8 0 0 1 3.8 3h6.7" stroke="currentColor" strokeWidth="1.3" />
+              </svg>
             )}
           </button>
         )}

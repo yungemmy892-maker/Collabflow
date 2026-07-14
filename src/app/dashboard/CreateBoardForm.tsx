@@ -25,21 +25,21 @@ export function CreateBoardForm({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-6">
-      <h3 className="font-semibold text-slate-800 mb-4">Create a board</h3>
+    <div className="bg-white rounded-xl border border-ink-100 p-6">
+      <h3 className="font-semibold text-ink-800 mb-4 font-display">Create a board</h3>
       <form onSubmit={handleCreate} className="flex flex-col gap-3">
         <input
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder="Board name..."
-          className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+          className="border border-ink-100 rounded-lg px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400/60 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent"
         />
         <button
           type="submit"
           disabled={loading || !name.trim()}
-          className="bg-indigo-600 text-white text-sm font-medium py-2 rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+          className="bg-indigo-500 text-white text-sm font-medium py-2 rounded-lg hover:bg-indigo-600 disabled:opacity-50 transition-colors"
         >
-          {loading ? 'Creating...' : 'Create Board'}
+          {loading ? 'Creating...' : 'Create board'}
         </button>
       </form>
     </div>

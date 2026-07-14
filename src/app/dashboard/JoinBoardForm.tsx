@@ -32,7 +32,7 @@ export function JoinBoardForm({ userId }: { userId: string }) {
       .from('boards')
       .select('id')
       .eq('invite_code', inviteCode)
-      .maybeSingle()   // ✅ returns null if not found (no 406)
+      .maybeSingle()   // returns null if not found (no 406)
 
     if (boardError || !board) {
       alert('Invalid invite code')
@@ -54,21 +54,21 @@ export function JoinBoardForm({ userId }: { userId: string }) {
   }
 
   return (
-    <div className="bg-white rounded-xl border border-slate-200 p-6">
-      <h3 className="font-semibold text-slate-800 mb-4">Join a board</h3>
+    <div className="bg-white rounded-xl border border-ink-100 p-6">
+      <h3 className="font-semibold text-ink-800 mb-4 font-display">Join a board</h3>
       <form onSubmit={handleJoin} className="flex flex-col gap-3">
         <input
           value={code}
           onChange={(e) => setCode(e.target.value)}
           placeholder="Invite link or code (e.g., abc123def456)"
-          className="border border-slate-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono"
+          className="border border-ink-100 rounded-lg px-3 py-2 text-sm text-ink-900 placeholder:text-ink-400/60 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent font-mono"
         />
         <button
           type="submit"
           disabled={loading || !code.trim()}
-          className="bg-slate-800 text-white text-sm font-medium py-2 rounded-lg hover:bg-slate-900 disabled:opacity-50 transition-colors"
+          className="bg-ink-800 text-white text-sm font-medium py-2 rounded-lg hover:bg-ink-900 disabled:opacity-50 transition-colors"
         >
-          {loading ? 'Joining...' : 'Join Board'}
+          {loading ? 'Joining...' : 'Join board'}
         </button>
       </form>
     </div>

@@ -8,7 +8,7 @@ import type {
   TextElement,
 } from '@/types/board'
 
-const STICKY_COLORS = ['#fef08a', '#bbf7d0', '#bfdbfe', '#fecaca', '#e9d5ff', '#fed7aa']
+export const STICKY_COLORS = ['#fef08a', '#bbf7d0', '#bfdbfe', '#fecaca', '#e9d5ff', '#fed7aa']
 
 interface CreateOptions {
   x: number

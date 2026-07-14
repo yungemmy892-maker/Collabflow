@@ -133,9 +133,9 @@ function drawMap(
   const vpW = (stageWidth / view.scale) * scale
   const vpH = (stageHeight / view.scale) * scale
 
-  ctx.fillStyle = 'rgba(99,102,241,0.10)'
+  ctx.fillStyle = 'rgba(52,104,240,0.10)'
   ctx.fillRect(vpX, vpY, vpW, vpH)
-  ctx.strokeStyle = '#6366f1'
+  ctx.strokeStyle = '#3468f0'
   ctx.lineWidth = 1.5
   ctx.setLineDash([3, 2])
   ctx.strokeRect(vpX, vpY, vpW, vpH)

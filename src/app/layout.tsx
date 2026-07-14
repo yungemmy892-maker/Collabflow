@@ -3,7 +3,7 @@ import './globals.css'
 
 export const metadata: Metadata = {
   title: 'CollabFlow',
-  description: 'Real-time collaborative whiteboard',
+  description: 'A drafting table for teams — sketch, sticky-note, and think out loud together in real time.',
 }
 
 export const viewport: Viewport = {
@@ -19,7 +19,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className="antialiased bg-slate-50">{children}</body>
+      <body className="antialiased bg-paper">{children}</body>
     </html>
   )
 }

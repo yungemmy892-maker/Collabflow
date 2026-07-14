@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { getSupabaseClient } from '@/lib/supabase/client'
+import { AuthShell } from '@/components/ui/AuthShell'
 
 export default function LoginPage() {
   const [email, setEmail] = useState('')
@@ -24,45 +25,55 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-      <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-8 w-full max-w-sm">
-        <h1 className="text-2xl font-bold text-slate-900 mb-2">Sign in</h1>
-        <p className="text-slate-500 text-sm mb-6">Welcome back to CollabFlow</p>
-
-        <form onSubmit={handleLogin} className="flex flex-col gap-4">
+    <AuthShell
+      eyebrow="Welcome back"
+      title="Sign in"
+      subtitle="Pick up your boards right where you left off."
+      footer={
+        <>
+          No account?{' '}
+          <Link href="/signup" className="text-indigo-600 hover:text-indigo-700 font-medium">
+            Create one
+          </Link>
+        </>
+      }
+    >
+      <form onSubmit={handleLogin} className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-medium text-ink-600">Email</label>
           <input
             type="email"
-            placeholder="Email"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="border border-ink-100 bg-white rounded-xl px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400/60 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition-shadow"
             required
           />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label className="text-xs font-medium text-ink-600">Password</label>
           <input
             type="password"
-            placeholder="Password"
+            placeholder="••••••••"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="border border-slate-200 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            className="border border-ink-100 bg-white rounded-xl px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-400/60 focus:outline-none focus:ring-2 focus:ring-indigo-400 focus:border-transparent transition-shadow"
             required
           />
-          {error && <p className="text-red-500 text-xs">{error}</p>}
-          <button
-            type="submit"
-            disabled={loading}
-            className="bg-indigo-600 text-white font-medium py-2.5 rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors"
-          >
-            {loading ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
-
-        <p className="text-center text-sm text-slate-500 mt-4">
-          No account?{' '}
-          <Link href="/signup" className="text-indigo-600 hover:underline">
-            Sign up
-          </Link>
-        </p>
-      </div>
-    </div>
+        </div>
+        {error && (
+          <p className="text-red-600 text-xs bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+            {error}
+          </p>
+        )}
+        <button
+          type="submit"
+          disabled={loading}
+          className="bg-ink-900 text-white font-medium text-sm py-2.5 rounded-xl hover:bg-ink-800 disabled:opacity-50 transition-colors mt-1"
+        >
+          {loading ? 'Signing in…' : 'Sign in'}
+        </button>
+      </form>
+    </AuthShell>
   )
 }

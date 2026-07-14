@@ -110,8 +110,8 @@ export function InPlaceEditor({ boardId, view }: InPlaceEditorProps) {
           fontStyle: !isSticky && textEl.content.italic ? 'italic' : 'normal',
           lineHeight: 1.5,
           boxShadow: isSticky
-            ? '0 2px 8px rgba(0,0,0,0.15), 0 0 0 2px #6366f1'
-            : '0 0 0 2px #6366f1',
+            ? '0 2px 8px rgba(0,0,0,0.15), 0 0 0 2px #3468f0'
+            : '0 0 0 2px #3468f0',
           borderRadius: 4,
         }}
         spellCheck={false}

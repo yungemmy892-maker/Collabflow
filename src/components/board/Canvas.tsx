@@ -15,8 +15,8 @@ import { CursorOverlay } from './CursorOverlay'
 import { InPlaceEditor } from './InPlaceEditor'
 import { SelectionTransformer } from './SelectionTransformer'
 import { Minimap } from './Minimap'
+import { SelectionPanel } from './SelectionPanel'
 import type { BoardElement } from '@/types/board'
-import { useRouter } from 'next/navigation'
 
 interface CanvasProps {
   boardId: string
@@ -306,58 +306,114 @@ export function Canvas({ boardId, userId }: CanvasProps) {
     return () => window.removeEventListener('keydown', handler)
   }, [selectedIds, elements, editingElementId, removeElement, mutate, push])
 
+  // ── Erase a single element (eraser tool) ────────────────────────────────
+  const eraseElement = useCallback(
+    (id: string) => {
+      const el = elements.get(id)
+      if (!el) return
+      removeElement(id)
+      mutate('DELETE', id, el)
+      push({ type: 'DELETE', elementId: id, forward: null, inverse: el, timestamp: Date.now() })
+    },
+    [elements, removeElement, mutate, push]
+  )
+
+  // ── Duplicate selection (Ctrl/Cmd+D) ────────────────────────────────────
+  const duplicateSelected = useCallback(() => {
+    if (selectedIds.size === 0) return
+    const elementsArray = getElementsArray({ elements } as any)
+    let nextZ = elementsArray.length
+    const ids = Array.from(selectedIds)
+    const newIds: string[] = []
+    ids.forEach((id) => {
+      const el = elements.get(id)
+      if (!el) return
+      const clone = {
+        ...el,
+        id: crypto.randomUUID(),
+        x: el.x + 24,
+        y: el.y + 24,
+        zIndex: nextZ++,
+        createdBy: userId,
+        updatedBy: userId,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        version: 1,
+      } as BoardElement
+      upsertElement(clone)
+      mutate('INSERT', clone.id, clone)
+      push({ type: 'CREATE', elementId: clone.id, forward: clone, inverse: null, timestamp: Date.now() })
+      newIds.push(clone.id)
+    })
+    deselectAll()
+    newIds.forEach((id, i) => selectElement(id, i > 0))
+  }, [selectedIds, elements, userId, upsertElement, mutate, push, deselectAll, selectElement])
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
+        const target = e.target as HTMLElement
+        if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return
+        e.preventDefault()
+        duplicateSelected()
+      }
+    }
+    window.addEventListener('keydown', handler)
+    return () => window.removeEventListener('keydown', handler)
+  }, [duplicateSelected])
+
+  // ── Export current view as PNG ──────────────────────────────────────────
+  const exportPng = useCallback(() => {
+    const stage = stageRef.current
+    if (!stage) return
+    const uri = stage.toDataURL({ pixelRatio: 2 })
+    const link = document.createElement('a')
+    link.download = `board-${boardId.slice(0, 8)}.png`
+    link.href = uri
+    link.click()
+  }, [boardId])
+
   const cursorStyle =
     activeTool === 'pan' || spaceDown.current
       ? 'grab'
       : activeTool === 'freehand'
       ? 'crosshair'
+      : activeTool === 'eraser'
+      ? 'crosshair'
       : ['sticky', 'rect', 'circle', 'text'].includes(activeTool)
       ? 'cell'
       : 'default'
 
-      const router = useRouter()
-  
    return (
-    <div className="relative w-screen h-screen overflow-hidden bg-slate-50">
-      {/* Back button */}
-      <button
-        onClick={() => router.push('/dashboard')}
-        className="
-          absolute
-          top-[max(12px,env(safe-area-inset-top))]
-          left-3
-          z-20
-          bg-white/90
-          backdrop-blur-sm
-          px-3 py-2
-          rounded-xl
-          shadow-md
-          hover:bg-white
-          transition-colors
-          flex
-          items-center
-          gap-2
-          text-xs
-          sm:text-sm
-          font-medium
-          text-slate-700
-          max-w-[calc(100vw-24px)]
-        "
-        aria-label="Back to Dashboard"
-      >
-        ← Back
-      </button>
-
+    <div className="relative w-screen h-screen overflow-hidden bg-paper">
       {/* Canvas Background */}
       <div
         className="relative w-full h-full overflow-hidden touch-none"
         style={{
-          background: '#f8f9fa',
+          background: '#f7f8f5',
           backgroundImage:
-            'radial-gradient(#cbd5e1 1px, transparent 1px)',
+            'radial-gradient(#c7cfd4 1px, transparent 1px)',
           backgroundSize: '24px 24px',
         }}
       >
+        {/* Export current view */}
+        <button
+          onClick={exportPng}
+          className="
+            absolute top-[max(56px,calc(env(safe-area-inset-top)+52px))] right-3 z-20
+            bg-white/90 backdrop-blur-sm hover:bg-white
+            w-9 h-9 rounded-xl shadow-md border border-ink-100
+            flex items-center justify-center text-ink-600 hover:text-ink-900
+            transition-colors
+          "
+          title="Export board as PNG"
+          aria-label="Export board as PNG"
+        >
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none">
+            <path d="M8 1.5v8.2M8 9.7 5 6.7M8 9.7l3-3" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M2.5 11.5v1.8a1.2 1.2 0 0 0 1.2 1.2h8.6a1.2 1.2 0 0 0 1.2-1.2v-1.8" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          </svg>
+        </button>
         <Stage
           ref={stageRef}
           width={stageSize.width}
@@ -383,11 +439,11 @@ export function Canvas({ boardId, userId }: CanvasProps) {
                 element={el}
                 isSelected={selectedIds.has(el.id)}
                 activeTool={activeTool}
-                myColor={myColor ?? '#6366f1'}
+                myColor={myColor ?? '#3468f0'}
                 userId={userId}
                 boardId={boardId}
                 onSelect={(id: string, multi: boolean) =>
-                  selectElement(id, multi)
+                  activeTool === 'eraser' ? eraseElement(id) : selectElement(id, multi)
                 }
                 onDragEnd={handleElementDragEnd}
                 onDblClick={handleElementDblClick}
@@ -414,7 +470,7 @@ export function Canvas({ boardId, userId }: CanvasProps) {
                   version: 0,
                   content: {
                     points: currentDrawPoints,
-                    stroke: myColor ?? '#6366f1',
+                    stroke: myColor ?? '#3468f0',
                     strokeWidth: 3,
                     tension: 0.5,
                   },
@@ -423,7 +479,7 @@ export function Canvas({ boardId, userId }: CanvasProps) {
                 activeTool={activeTool}
                 onSelect={() => {}}
                 onDragEnd={() => {}}
-                myColor={myColor ?? '#6366f1'}
+                myColor={myColor ?? '#3468f0'}
                 userId={userId}
                 boardId={boardId}
                 mutate={mutate}
@@ -458,6 +514,9 @@ export function Canvas({ boardId, userId }: CanvasProps) {
           stageWidth={stageSize.width}
           stageHeight={stageSize.height}
         />
+
+        {/* Contextual style/actions panel for the current selection */}
+        <SelectionPanel boardId={boardId} userId={userId} />
       </div>
     </div>
   )

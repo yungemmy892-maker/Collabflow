@@ -8,7 +8,7 @@ export function ActiveUsers() {
   const [expanded, setExpanded] = useState(false)
   const remoteUsers = Array.from(cursors.values()).filter((c) => c.userId !== myUserId)
   const allUsers = [
-    ...(myDisplayName ? [{ userId: myUserId!, displayName: `${myDisplayName} (you)`, color: myColor ?? '#6366f1', isMe: true }] : []),
+    ...(myDisplayName ? [{ userId: myUserId!, displayName: `${myDisplayName} (you)`, color: myColor ?? '#3468f0', isMe: true }] : []),
     ...remoteUsers.map((u) => ({ ...u, isMe: false })),
   ]
 
